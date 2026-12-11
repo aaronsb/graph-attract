@@ -10,6 +10,14 @@ map $uri $site_cache_control {
     ~*\.html$      "no-cache";
 }
 
+# WordPress also addressed pages by query string on the front page, such as
+# /?p=123 or /?author=1. The static site uses no query strings, so a request
+# carrying one of WordPress's keys is for a page that no longer exists.
+map $args $retired_wordpress_query {
+    default 0;
+    "~(^|&)(p|page_id|attachment_id|author|cat|tag|s|m|paged|feed|rest_route|preview)=" 1;
+}
+
 # Non-canonical hosts: 301 to the canonical host.
 server {
     listen       ${PORT};
@@ -68,5 +76,15 @@ server {
         try_files $uri $uri/ =404;
     }
 
-    error_page 404 /index.html;
+    # Every real path on this site is a file in site/. Anything else is most
+    # likely a URL from the retired WordPress site, including the spam pages
+    # added while it was compromised. 410 Gone tells search engines those pages
+    # were removed on purpose, and they drop a 410 sooner than a 404. People
+    # who follow such a link still see the front page.
+    error_page 404 =410 /index.html;
+
+    # These get nginx's short 410 page, not the front page.
+    if ($retired_wordpress_query) {
+        return 410;
+    }
 }
