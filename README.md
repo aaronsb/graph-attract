@@ -7,7 +7,7 @@ A static site served by nginx on Cloud Run. It has no application server, databa
 - `site/index.html` is the front page, Seagull Over Ocean: an Atari BASIC type-in running on a small emulation of the Atari screen and sound chip.
 - `site/astral/` is the astral screensaver, a canvas of drifting particles and graph edges. The front page does not link to it.
 - `site/vendor/three.min.js` is three.js r128, served from the site so the pages run no third-party script.
-- `nginx/default.conf.template` is the nginx configuration. It sets the security headers and redirects `www.graph-attract.io` to `graph-attract.io`.
+- `nginx/default.conf.template` is the nginx configuration. It sets the security headers, redirects `www.graph-attract.io` to `graph-attract.io`, and answers any unknown path with 410 Gone and the front page, so search engines drop the retired WordPress site's URLs.
 - `Dockerfile` builds the image. `cloudbuild.yaml`, `config.env` and `scripts/` deploy it to Cloud Run.
 
 The front page loads three typefaces from Google Fonts. The Content-Security-Policy header in the nginx configuration allows those two Google origins and nothing else outside the site.
