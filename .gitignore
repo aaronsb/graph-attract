@@ -4,7 +4,14 @@
 !.env.example
 !.env.*.example
 *.json.enc
-/service-account-key.json
+# Service-account and other private keys. wordpress-gcs-key.json is the retired
+# WordPress site's key, which may still sit untracked in an old checkout.
+wordpress-gcs-key.json
+*-key.json
+/service-account*.json
+*.pem
+*.p12
+*.key
 
 # Database dumps and archives
 *.sql
