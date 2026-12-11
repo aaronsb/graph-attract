@@ -1,5 +1,6 @@
 # Static site on Cloud Run: nginx serving one directory, scaling to zero.
-FROM nginx:1.29-alpine
+# 1.30 is nginx's current stable branch; the tag follows its patch releases.
+FROM nginx:1.30-alpine
 
 # The nginx entrypoint renders /etc/nginx/templates/*.template through envsubst.
 # The filter pins substitution to these three names, so $host / $uri / $request_uri
@@ -12,7 +13,8 @@ ENV PORT=8080 \
     REDIRECT_HOSTS="www.graph-attract.io"
 
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
-RUN rm -f /etc/nginx/conf.d/default.conf
+# Drop the stock server config and the stock error page from the web root.
+RUN rm -f /etc/nginx/conf.d/default.conf /usr/share/nginx/html/50x.html /usr/share/nginx/html/index.html
 
 COPY site/ /usr/share/nginx/html/
 

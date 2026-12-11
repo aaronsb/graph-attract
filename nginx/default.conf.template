@@ -13,7 +13,8 @@ map $uri $site_cache_control {
 # Non-canonical hosts: 301 to the canonical host.
 server {
     listen       ${PORT};
-    server_name  ${REDIRECT_HOSTS};
+    # redirect.invalid keeps this directive valid when REDIRECT_HOSTS is empty.
+    server_name  ${REDIRECT_HOSTS} redirect.invalid;
 
     server_tokens off;
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
@@ -31,6 +32,9 @@ server {
 
     server_tokens off;
     autoindex     off;
+    # nginx listens on ${PORT} behind Cloud Run, so its own redirects (such as
+    # /astral to /astral/) must be relative or they would name that port.
+    absolute_redirect off;
 
     # The pages carry their script and styles inline, so both need 'unsafe-inline'.
     # The only third-party origins are Google Fonts: the stylesheet comes from
@@ -40,13 +44,19 @@ server {
     add_header X-Frame-Options         "DENY"                             always;
     add_header Referrer-Policy         "strict-origin-when-cross-origin"  always;
     add_header Permissions-Policy      "geolocation=(), microphone=(), camera=()" always;
-    add_header Content-Security-Policy "default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+    add_header Content-Security-Policy "default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; img-src 'self'; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 
     gzip            on;
     gzip_vary       on;
     gzip_min_length 256;
     gzip_types      text/plain text/css text/javascript application/javascript application/json image/svg+xml;
+
+    # No favicon exists; answer empty instead of sending the 404 page.
+    location = /favicon.ico {
+        access_log off;
+        return 204;
+    }
 
     location = /healthz {
         access_log off;
