@@ -10,14 +10,15 @@ map $uri $site_cache_control {
     ~*\.html$      "no-cache";
 }
 
-# WordPress also addressed pages by query string on the front page, such as
-# /?p=123 or /?author=1. The static site uses no query strings, so a request
-# carrying one of WordPress's keys is for a page that no longer exists.
-map $args $retired_wordpress_query {
-    default 0;
-    "~(^|&)(p|page_id|attachment_id|author|cat|tag|s|m|paged|feed|rest_route|preview)=" 1;
-    # Spam sitemaps were submitted to search engines in the form /?sitemapindex.xml.
-    "~*\.xml$" 1;
+# The static site uses no query strings. The retired WordPress site and the
+# spam kits planted on it used many: /?p=123, /?author=1, /?a=207494835686,
+# /index.php?special/089048974.html, /?sitemapindex.xml. A request with a query
+# string is therefore for a page that no longer exists, unless every parameter
+# is a tracking tag that other sites add to links, such as utm_source or fbclid.
+map $args $retired_query {
+    default 1;
+    ""      0;
+    "~*^((utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|mc_cid|mc_eid|igshid|ref|ref_src|source)=[^&]*(&|$))+$" 0;
 }
 
 # Non-canonical hosts: 301 to the canonical host.
@@ -86,7 +87,7 @@ server {
     error_page 404 =410 /index.html;
 
     # These get nginx's short 410 page, not the front page.
-    if ($retired_wordpress_query) {
+    if ($retired_query) {
         return 410;
     }
 }
