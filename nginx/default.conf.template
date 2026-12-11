@@ -16,6 +16,8 @@ map $uri $site_cache_control {
 map $args $retired_wordpress_query {
     default 0;
     "~(^|&)(p|page_id|attachment_id|author|cat|tag|s|m|paged|feed|rest_route|preview)=" 1;
+    # Spam sitemaps were submitted to search engines in the form /?sitemapindex.xml.
+    "~*\.xml$" 1;
 }
 
 # Non-canonical hosts: 301 to the canonical host.
