@@ -1,42 +1,33 @@
-#!/bin/bash
-# Emergency shutdown script to stop all billable resources
+#!/usr/bin/env bash
+# Kill switch. Takes the site offline and stops every billable Cloud Run charge.
+# The image stays in Artifact Registry, so ./scripts/deploy.sh brings it back.
+#
+#   ./scripts/emergency-shutdown.sh          scale to zero (reversible in seconds)
+#   ./scripts/emergency-shutdown.sh --delete delete the service entirely
 
-echo "🔥 EMERGENCY SHUTDOWN - This will stop all WordPress services! 🔥"
-echo "This will:"
-echo "- Delete the Cloud Run service (website will go offline)"
-echo "- Stop the Cloud SQL instance (database will be preserved but offline)"
-echo "- Remove the load balancer (if any)"
-echo ""
-read -p "Are you sure you want to proceed? (type 'YES' to confirm): " CONFIRM
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+need_gcloud
 
-if [ "$CONFIRM" != "YES" ]; then
-    echo "Shutdown cancelled."
-    exit 1
+MODE="${1:-scale}"
+
+if [[ "${MODE}" == "--delete" ]]; then
+    say "Deleting Cloud Run service ${SERVICE_NAME}"
+    warn "This removes the service and every domain mapping attached to it."
+    warn "DNS records at Porkbun stay put and will resolve to nothing until you remap."
+    confirm "Delete ${SERVICE_NAME} in ${REGION}?"
+    gc run services delete "${SERVICE_NAME}" --region="${REGION}" --quiet
+    say "Service deleted"
+    info "Restore: ./scripts/deploy.sh && ./scripts/setup-custom-domain.sh"
+else
+    say "Scaling ${SERVICE_NAME} to zero instances"
+    info "The service stays defined and domain mappings survive; requests get a 5xx."
+    confirm "Take ${SERVICE_NAME} offline?"
+    gc run services update "${SERVICE_NAME}" \
+        --region="${REGION}" --min-instances=0 --max-instances=0
+    say "Site is offline"
+    info "Restore: gcloud run services update ${SERVICE_NAME} --region=${REGION} --project=${PROJECT_ID} --max-instances=${MAX_INSTANCES}"
 fi
 
-PROJECT_ID="wordpress-bockelie"
-REGION="us-central1"
-
-echo "Stopping Cloud Run service..."
-gcloud run services delete wp-cloud-run --region=$REGION --quiet
-
-echo "Stopping Cloud SQL instance..."
-gcloud sql instances patch wordpress-db --activation-policy=NEVER
-
-echo "Checking for any load balancers..."
-gcloud compute forwarding-rules list --format="value(name)" | while read -r rule; do
-    echo "Deleting forwarding rule: $rule"
-    gcloud compute forwarding-rules delete $rule --quiet
-done
-
-echo ""
-echo "✅ All billable services have been stopped!"
-echo "Current charges will stop accumulating."
-echo ""
-echo "To restart everything:"
-echo "1. Reactivate Cloud SQL: gcloud sql instances patch wordpress-db --activation-policy=ALWAYS"
-echo "2. Redeploy Cloud Run: git push origin main (will trigger automatic deployment)"
-echo ""
-echo "Your data is preserved in:"
-echo "- Cloud SQL database (stopped but not deleted)"
-echo "- Google Cloud Storage bucket (minimal ongoing cost ~$0.02/GB/month)"
+say "Remaining charges"
+info "Artifact Registry storage only, on the order of a few cents a month."
+info "Drop that too: gcloud artifacts repositories delete ${AR_REPO} --location=${REGION} --project=${PROJECT_ID}"

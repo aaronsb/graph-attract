@@ -1,62 +1,53 @@
-#!/bin/bash
-# Script to set strict spending limits for WordPress on Cloud Run
+#!/usr/bin/env bash
+# Cap the blast radius: hard instance limits on Cloud Run plus a billing budget
+# with alert thresholds. A scale-to-zero static site should cost cents; this is
+# insurance against a traffic spike or a misconfiguration, not routine tuning.
 
-PROJECT_ID="wordpress-bockelie"
-REGION="us-central1"
-SERVICE_NAME="wp-cloud-run"
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+need_gcloud
 
-echo "Setting strict resource limits to control costs..."
+# The budget is the safety net and must not depend on a deploy having happened,
+# so the Cloud Run half is skipped rather than fatal when the service is absent.
+say "Applying Cloud Run limits to ${SERVICE_NAME}"
+if service_url >/dev/null 2>&1 && [[ -n "$(service_url)" ]]; then
+    gc run services update "${SERVICE_NAME}" \
+        --region="${REGION}" \
+        --min-instances="${MIN_INSTANCES}" \
+        --max-instances="${MAX_INSTANCES}" \
+        --concurrency="${CONCURRENCY}" \
+        --cpu="${CPU}" \
+        --memory="${MEMORY}" \
+        --timeout="${REQUEST_TIMEOUT}"
+    info "max ${MAX_INSTANCES} instances x ${CONCURRENCY} concurrent requests, ${MEMORY}, ${REQUEST_TIMEOUT} timeout"
+    info "min-instances=${MIN_INSTANCES}: idle costs nothing."
+else
+    warn "Service ${SERVICE_NAME} not deployed yet; skipping instance limits."
+    warn "cloudbuild.yaml already sets them on deploy. Re-run this after ./scripts/deploy.sh."
+fi
 
-# 1. Limit Cloud Run instances and resources
-echo "Updating Cloud Run service limits..."
-gcloud run services update $SERVICE_NAME \
-  --region=$REGION \
-  --max-instances=2 \
-  --min-instances=0 \
-  --concurrency=10 \
-  --cpu=1 \
-  --memory=256Mi \
-  --timeout=30s
+need_billing_account
+say "Creating a \$${BUDGET_AMOUNT}/month budget"
+EXISTING="$(gcloud billing budgets list \
+    --billing-account="${BILLING_ACCOUNT}" \
+    --filter="displayName='${BUDGET_NAME}'" \
+    --format='value(name)' 2>/dev/null | head -1)"
 
-# 2. Set Cloud SQL to stop after inactivity (for development)
-echo "Configuring Cloud SQL auto-stop..."
-gcloud sql instances patch wordpress-db \
-  --activation-policy=ALWAYS \
-  --backup-start-time=03:00 \
-  --no-backup
+if [[ -n "${EXISTING}" ]]; then
+    info "Budget already exists; updating amount to \$${BUDGET_AMOUNT}."
+    gcloud billing budgets update "${EXISTING}" \
+        --billing-account="${BILLING_ACCOUNT}" \
+        --budget-amount="${BUDGET_AMOUNT}USD"
+else
+    gcloud billing budgets create \
+        --billing-account="${BILLING_ACCOUNT}" \
+        --display-name="${BUDGET_NAME}" \
+        --budget-amount="${BUDGET_AMOUNT}USD" \
+        --filter-projects="projects/${PROJECT_ID}" \
+        --threshold-rule=percent=0.5 \
+        --threshold-rule=percent=0.9 \
+        --threshold-rule=percent=1.0
+fi
+info "Alerts at 50%, 90%, and 100% go to the billing account admins."
 
-# 3. Create budget alert
-BILLING_ACCOUNT=$(gcloud billing projects describe $PROJECT_ID --format="value(billingAccountName)" | cut -d'/' -f2)
-echo "Creating budget alert for billing account: $BILLING_ACCOUNT"
-
-# Create a conservative budget
-gcloud alpha billing budgets create \
-  --billing-account=$BILLING_ACCOUNT \
-  --display-name="WordPress Hard Limit - $50" \
-  --budget-amount=50 \
-  --filter-projects=projects/$PROJECT_ID \
-  --threshold-rule=percent=0.5 \
-  --threshold-rule=percent=0.8 \
-  --threshold-rule=percent=0.9 \
-  --threshold-rule=percent=1.0
-
-echo ""
-echo "=== Cost Control Measures Applied ==="
-echo "1. Cloud Run limited to 2 instances max"
-echo "2. Reduced memory to 256MB per instance"
-echo "3. Max 10 concurrent requests per instance"
-echo "4. 30 second timeout for requests"
-echo "5. Budget alerts at 50%, 80%, 90%, and 100% of $50"
-echo ""
-echo "Estimated maximum monthly cost:"
-echo "- Cloud Run: ~$5-20 (with limits)"
-echo "- Cloud SQL: ~$25-35"
-echo "- Cloud Storage: ~$1-5"
-echo "- Total: ~$35-60/month MAX"
-echo ""
-echo "To COMPLETELY stop charges:"
-echo "  gcloud run services delete $SERVICE_NAME --region=$REGION"
-echo "  gcloud sql instances delete wordpress-db"
-echo ""
-echo "To pause Cloud SQL (saves ~$25/month):"
-echo "  gcloud sql instances patch wordpress-db --activation-policy=NEVER"
+say "Limits applied"
+info "Kill switch if something goes wrong: ./scripts/emergency-shutdown.sh"

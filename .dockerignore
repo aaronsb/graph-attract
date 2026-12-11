@@ -1,0 +1,14 @@
+.git
+.github
+.claude
+docs
+scripts
+config.env
+config.local.env
+config.local.env.example
+.env
+.env.*
+cloudbuild.yaml
+compose.yaml
+README.md
+*.md
