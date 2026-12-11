@@ -1,64 +1,21 @@
-# WordPress core files
-/wp-admin/
-/wp-includes/
-/wp-content/uploads/
-/wp-content/upgrade/
-/wp-content/backup-db/
-/wp-content/backups/
-/wp-content/blogs.dir/
-/wp-content/cache/
-/wp-content/upgrade/
-/wp-content/uploads/
-/wp-content/wp-cache-config.php
-/wp-content/plugins/hello.php
-
-# WordPress configuration
-/wp-config-local.php
-/wp-config-sample.php
-
-# htaccess
-/.htaccess
-
-# Logs
-*.log
-/wp-content/debug.log
-
-# OS files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# IDE files
-/.idea
-/.vscode
-*.sublime-project
-*.sublime-workspace
-
-# Build artifacts
-/node_modules
-/vendor
-
-# Environment files
+# Secrets
 .env
 .env.*
 !.env.example
-
-# Google Cloud files
-/service-account-key.json
+!.env.*.example
 *.json.enc
-wordpress-gcs-key.json
+/service-account-key.json
 
-# Backup files
+# Database dumps and archives
 *.sql
 *.tar.gz
 *.zip
 
-# Temporary files
-*.tmp
-*.temp
+# Local and OS files
+*.local
+*.log
 *.swp
-*~
+.DS_Store
+Thumbs.db
+/.idea
+/.vscode

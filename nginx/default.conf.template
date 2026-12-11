@@ -1,0 +1,62 @@
+# Rendered at container start by the nginx image's envsubst entrypoint.
+# Substituted vars are restricted by NGINX_ENVSUBST_FILTER (see Dockerfile),
+# so nginx runtime vars like $host and $request_uri survive untouched.
+
+# nginx add_header does not inherit into a block that declares its own, so
+# Cache-Control is resolved here and every header is emitted once per server.
+map $uri $site_cache_control {
+    default        "public, max-age=604800";
+    ~/$            "no-cache";
+    ~*\.html$      "no-cache";
+}
+
+# Non-canonical hosts: 301 to the canonical host.
+server {
+    listen       ${PORT};
+    server_name  ${REDIRECT_HOSTS};
+
+    server_tokens off;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    return 301 https://${CANONICAL_HOST}$request_uri;
+}
+
+# Canonical host, the *.run.app URL, and anything else: serve the site.
+server {
+    listen       ${PORT} default_server;
+    server_name  _;
+
+    root  /usr/share/nginx/html;
+    index index.html;
+
+    server_tokens off;
+    autoindex     off;
+
+    # The pages carry their script and styles inline, so both need 'unsafe-inline'.
+    # The only third-party origins are Google Fonts: the stylesheet comes from
+    # fonts.googleapis.com and the font files from fonts.gstatic.com.
+    add_header Cache-Control           $site_cache_control                always;
+    add_header X-Content-Type-Options  "nosniff"                          always;
+    add_header X-Frame-Options         "DENY"                             always;
+    add_header Referrer-Policy         "strict-origin-when-cross-origin"  always;
+    add_header Permissions-Policy      "geolocation=(), microphone=(), camera=()" always;
+    add_header Content-Security-Policy "default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    gzip            on;
+    gzip_vary       on;
+    gzip_min_length 256;
+    gzip_types      text/plain text/css text/javascript application/javascript application/json image/svg+xml;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    error_page 404 /index.html;
+}
