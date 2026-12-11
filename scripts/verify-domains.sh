@@ -79,7 +79,7 @@ for domain in "${DOMAINS[@]}"; do
     info "token: ${token}"
 
     # Keep every apex TXT record except a stale verification value.
-    existing="$(pb_call "dns/retrieveByNameType/${domain}/TXT/")"
+    existing="$(pb_call "dns/retrieveByNameType/${domain}/TXT/" || true)"
     pb_check "${existing}"
     mapfile -t keep < <(jq -r \
         '.records[].content | select(startswith("google-site-verification=") | not)' <<<"${existing}")

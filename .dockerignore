@@ -12,3 +12,7 @@ cloudbuild.yaml
 compose.yaml
 README.md
 *.md
+*-key.json
+*.pem
+*.p12
+*.key

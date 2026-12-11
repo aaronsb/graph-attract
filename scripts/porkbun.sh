@@ -47,13 +47,15 @@ pb_call() {
 
 pb_check() {
     local resp="$1"
-    if [[ "$(jq -r '.status // "ERROR"' <<<"${resp}")" != "SUCCESS" ]]; then
-        die "Porkbun API: $(jq -r '.message // "unknown error"' <<<"${resp}")"
+    if [[ "$(jq -r '.status // "ERROR"' <<<"${resp}" 2>/dev/null)" != "SUCCESS" ]]; then
+        die "Porkbun API: $(jq -r '.message // "unknown error"' <<<"${resp}" 2>/dev/null || echo "no usable reply")"
     fi
 }
 
 cmd_ping() {
-    local resp; resp="$(pb_call ping)"
+    # curl exits non-zero on an HTTP error but still prints Porkbun's reply, so
+    # each call is allowed to fail and pb_check reports the message.
+    local resp; resp="$(pb_call ping || true)"
     pb_check "${resp}"
     say "Porkbun credentials OK"
     info "Your IP as seen by Porkbun: $(jq -r '.yourIp' <<<"${resp}")"
@@ -61,7 +63,7 @@ cmd_ping() {
 
 cmd_list() {
     local domain="${1:?domain required}"
-    local resp; resp="$(pb_call "dns/retrieve/${domain}")"
+    local resp; resp="$(pb_call "dns/retrieve/${domain}" || true)"
     pb_check "${resp}"
     say "${domain}"
     jq -r '.records[] | [.type, (.name), .content, .ttl] | @tsv' <<<"${resp}" \
@@ -71,7 +73,7 @@ cmd_list() {
 cmd_get() {
     local domain="${1:?domain}" name="${2:?name}" type="${3:?type}"
     local sub=""; [[ "${name}" != "@" ]] && sub="${name}"
-    local resp; resp="$(pb_call "dns/retrieveByNameType/${domain}/${type}/${sub}")"
+    local resp; resp="$(pb_call "dns/retrieveByNameType/${domain}/${type}/${sub}" || true)"
     pb_check "${resp}"
     jq -r '.records[] | [.id, .type, .name, .content] | @tsv' <<<"${resp}" | column -t -s $'\t'
 }
@@ -108,7 +110,7 @@ cmd_set() {
     for content in "$@"; do
         resp="$(pb_call "dns/create/${domain}" \
             "$(jq -n --arg n "${sub}" --arg t "${type}" --arg c "${content}" --arg ttl "${PORKBUN_TTL}" \
-                '{name:$n, type:$t, content:$c, ttl:$ttl}')")"
+                '{name:$n, type:$t, content:$c, ttl:$ttl}')" || true)"
         pb_check "${resp}"
         info "  wrote ${content}"
     done
@@ -122,7 +124,7 @@ cmd_delete() {
         warn "dry run; pass --apply to write"
         return
     fi
-    local resp; resp="$(pb_call "dns/deleteByNameType/${domain}/${type}/${sub}")"
+    local resp; resp="$(pb_call "dns/deleteByNameType/${domain}/${type}/${sub}" || true)"
     pb_check "${resp}"
     info "deleted"
 }

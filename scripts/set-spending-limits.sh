@@ -5,6 +5,7 @@
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 need_gcloud
+need_billing_account
 
 # The budget is the safety net and must not depend on a deploy having happened,
 # so the Cloud Run half is skipped rather than fatal when the service is absent.
@@ -25,12 +26,12 @@ else
     warn "cloudbuild.yaml already sets them on deploy. Re-run this after ./scripts/deploy.sh."
 fi
 
-need_billing_account
 say "Creating a \$${BUDGET_AMOUNT}/month budget"
 EXISTING="$(gcloud billing budgets list \
     --billing-account="${BILLING_ACCOUNT}" \
     --filter="displayName='${BUDGET_NAME}'" \
-    --format='value(name)' 2>/dev/null | head -1)"
+    --format='value(name)' | head -1)" \
+    || die "Could not list budgets on the billing account. Check the account ID and your billing permissions."
 
 if [[ -n "${EXISTING}" ]]; then
     info "Budget already exists; updating amount to \$${BUDGET_AMOUNT}."
