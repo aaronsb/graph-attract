@@ -19,14 +19,15 @@ say "DNS resolution"
 for host in ${MAPPED_HOSTS}; do
     ok=true detail=""
     for r in "${RESOLVERS[@]}"; do
-        answer="$(dig +short "${host}" @"${r}" 2>/dev/null | tr '\n' ' ')"
+        # A resolver that times out must count as a failed lookup, not end the run.
+        answer="$(dig +short "${host}" @"${r}" 2>/dev/null | tr '\n' ' ' || true)"
         # A final A record must appear, whether reached directly or via CNAME.
         if ! grep -qE '([0-9]{1,3}\.){3}[0-9]{1,3}' <<<"${answer}"; then
             ok=false; detail="${r} -> ${answer:-no answer}"
         fi
     done
     if [[ "${ok}" == true ]]; then
-        chain="$(dig +short "${host}" @1.1.1.1 | tr '\n' ' ')"
+        chain="$(dig +short "${host}" @1.1.1.1 2>/dev/null | tr '\n' ' ' || true)"
         printf '    \033[32mok\033[0m   %-20s %s\n' "${host}" "${chain}"
     else
         printf '    \033[31mFAIL\033[0m %-20s %s\n' "${host}" "${detail}"
@@ -37,11 +38,12 @@ done
 say "Certificates"
 gc beta run domain-mappings list --region="${REGION}" --format=json 2>/dev/null \
 | jq -r '.[] | "    \(.metadata.name)\t\(.status.conditions[0].status)\t\(.status.conditions[0].message // "ready")"' \
-| column -t -s $'\t'
+| column -t -s $'\t' \
+|| warn "Could not list domain mappings."
 
 say "HTTP"
 for host in ${MAPPED_HOSTS}; do
-    code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "https://${host}/" 2>/dev/null || echo "---")"
+    code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "https://${host}/" 2>/dev/null || true)"
     # pipefail would abort the whole run on a host whose certificate is pending.
     loc="$(curl -sSI --max-time 10 "https://${host}/" 2>/dev/null | awk 'tolower($1)=="location:"{print $2}' | tr -d '\r' || true)"
     if [[ "${host}" == "${CANONICAL_HOST}" ]]; then

@@ -14,7 +14,7 @@ say "Building"
 docker build -q -t graph-attract-site:local "${REPO_ROOT}" >/dev/null
 
 docker rm -f "${NAME}" >/dev/null 2>&1 || true
-docker run -d --name "${NAME}" -p "${PORT_LOCAL}:8080" \
+docker run -d --name "${NAME}" -p "127.0.0.1:${PORT_LOCAL}:8080" \
     -e "CANONICAL_HOST=${CANONICAL_HOST}" \
     -e "REDIRECT_HOSTS=${REDIRECT_HOSTS}" \
     graph-attract-site:local >/dev/null

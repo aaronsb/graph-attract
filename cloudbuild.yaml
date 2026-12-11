@@ -1,6 +1,6 @@
 # Build the static-site image and deploy it to Cloud Run.
-# The substitution defaults are placeholders for the new project; the build
-# trigger overrides them, and sets _TAG to the commit SHA.
+# The substitution defaults mirror config.env. The build trigger passes the
+# same values and sets _TAG to the commit SHA.
 
 substitutions:
   _SERVICE_NAME: 'graph-attract-site'

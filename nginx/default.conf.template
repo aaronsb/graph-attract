@@ -10,15 +10,17 @@ map $uri $site_cache_control {
     ~*\.html$      "no-cache";
 }
 
-# The static site uses no query strings. The retired WordPress site and the
-# spam kits planted on it used many: /?p=123, /?author=1, /?a=207494835686,
-# /index.php?special/089048974.html, /?sitemapindex.xml. A request with a query
-# string is therefore for a page that no longer exists, unless every parameter
-# is a tracking tag that other sites add to links, such as utm_source or fbclid.
+# The front page takes no query string. The retired WordPress site and the spam
+# kits planted on it addressed pages through one: /?p=123, /?author=1,
+# /?a=207494835686, /?sitemapindex.xml. A request for the front page with a
+# query string is therefore for a page that no longer exists, unless every
+# parameter is a tracking tag that other sites add to links, such as utm_source
+# or fbclid. The rule applies to the front page only, so a version tag on a
+# script or stylesheet URL still works.
 map $args $retired_query {
     default 1;
     ""      0;
-    "~*^((utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|mc_cid|mc_eid|igshid|ref|ref_src|source)=[^&]*(&|$))+$" 0;
+    "~*^((utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|gad_[a-z_]+|srsltid|_gl|ttclid|twclid|yclid|li_fat_id|mkt_tok|mc_cid|mc_eid|igshid|ref|ref_src|source)=[^&]*(&|$))+$" 0;
 }
 
 # Non-canonical hosts: 301 to the canonical host.
@@ -75,6 +77,18 @@ server {
         return 200 "ok\n";
     }
 
+    location = / {
+        if ($retired_query) {
+            return 410;
+        }
+    }
+
+    location = /index.html {
+        if ($retired_query) {
+            return 410;
+        }
+    }
+
     location / {
         try_files $uri $uri/ =404;
     }
@@ -82,19 +96,16 @@ server {
     # Every real path on this site is a file in site/. Anything else is most
     # likely a URL from the retired WordPress site, including the spam pages
     # added while it was compromised. 410 Gone tells search engines those pages
-    # were removed on purpose, and they drop a 410 sooner than a 404.
+    # were removed on purpose, and they drop a 410 sooner than a 404. A folder
+    # with no index page, such as /vendor/, would answer 403; it gets 410 too.
     #
     # The body is a page of a few hundred bytes with a link home, not the front
     # page. Search engines hold millions of these URLs and will fetch each one
     # again, so the size of this answer is most of what the recrawl costs.
-    error_page 404 =410 /gone.html;
+    error_page 403 404 =410 /gone.html;
+    error_page 410 /gone.html;
 
     location = /gone.html {
         internal;
-    }
-
-    # These get nginx's own short 410 page.
-    if ($retired_query) {
-        return 410;
     }
 }

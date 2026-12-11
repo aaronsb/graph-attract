@@ -12,7 +12,7 @@ project_exists || die "Project ${PROJECT_ID} not found. Run ./scripts/bootstrap-
 
 say "Submitting build ${TAG} to Cloud Build"
 gc builds submit \
-    --config=cloudbuild.yaml \
+    --config="${REPO_ROOT}/cloudbuild.yaml" \
     --substitutions="_SERVICE_NAME=${SERVICE_NAME},_REGION=${REGION},_AR_REPO=${AR_REPO},_IMAGE_NAME=${IMAGE_NAME},_RUNTIME_SA=${RUNTIME_SA},_TAG=${TAG},_CANONICAL_HOST=${CANONICAL_HOST},_REDIRECT_HOSTS=${REDIRECT_HOSTS},_MIN_INSTANCES=${MIN_INSTANCES},_MAX_INSTANCES=${MAX_INSTANCES},_MEMORY=${MEMORY},_CPU=${CPU},_CONCURRENCY=${CONCURRENCY},_REQUEST_TIMEOUT=${REQUEST_TIMEOUT}" \
     "${REPO_ROOT}"
 
