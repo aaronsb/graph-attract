@@ -13,6 +13,7 @@
 
 # Local and OS files
 *.local
+config.local.env
 *.log
 *.swp
 .DS_Store

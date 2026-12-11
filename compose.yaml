@@ -8,3 +8,8 @@ services:
       PORT: "8080"
       CANONICAL_HOST: "graph-attract.io"
       REDIRECT_HOSTS: "www.graph-attract.io"
+    develop:
+      watch:
+        - action: sync
+          path: ./site
+          target: /usr/share/nginx/html
