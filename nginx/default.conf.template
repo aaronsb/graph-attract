@@ -82,11 +82,18 @@ server {
     # Every real path on this site is a file in site/. Anything else is most
     # likely a URL from the retired WordPress site, including the spam pages
     # added while it was compromised. 410 Gone tells search engines those pages
-    # were removed on purpose, and they drop a 410 sooner than a 404. People
-    # who follow such a link still see the front page.
-    error_page 404 =410 /index.html;
+    # were removed on purpose, and they drop a 410 sooner than a 404.
+    #
+    # The body is a page of a few hundred bytes with a link home, not the front
+    # page. Search engines hold millions of these URLs and will fetch each one
+    # again, so the size of this answer is most of what the recrawl costs.
+    error_page 404 =410 /gone.html;
 
-    # These get nginx's short 410 page, not the front page.
+    location = /gone.html {
+        internal;
+    }
+
+    # These get nginx's own short 410 page.
     if ($retired_query) {
         return 410;
     }
