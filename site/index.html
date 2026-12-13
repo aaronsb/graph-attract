@@ -20,11 +20,20 @@
     #beach-layer.shown { visibility: visible; }
     #beach-layer.live { pointer-events: auto; }
     #beach { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; transform-origin: 50% 50%; }
+    /* Chapter 3 on a slow machine: the beach in a 4:3 frame (--fw by --fh) in the middle of the window. */
+    #beach-layer.framed { background: #0d0f1f; }
+    #beach-layer.framed #beach { inset: auto; left: 50%; top: 50%; width: var(--fw); height: var(--fh); translate: -50% -50%; border-radius: 16px / 20px; }
 
     /* Waiting for the beach at the end of the morph: a hairline of progress. */
     #wait { position: fixed; left: 0; right: 0; bottom: 0; height: 2px; z-index: 11; pointer-events: none; opacity: 0; transition: opacity 1.2s ease;
       background: linear-gradient(90deg, #a6dcecaa calc(var(--p, 0) * 100%), #a6dcec22 0); }
     #wait.on { opacity: 1; }
+
+    /* The key at the end of the meter that holds its minute (src/chapters/main.js). */
+    .ch-stay { flex: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; cursor: pointer;
+      border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 999px; padding: 5px 11px 4px; white-space: nowrap; }
+    .ch-stay:hover, .ch-stay[aria-pressed="true"] { border-color: currentColor; }
+    .ch-stay:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
     /* Mock intro (?mock=intro): a stand-in with the real page's layout. */
     .mock-page { color: #efe6d4; font: 15px/1.5 "IBM Plex Sans", sans-serif; max-width: 1180px; margin: 0 auto; padding: 28px 16px; }
