@@ -9,10 +9,11 @@
 # which writes <beach-checkout>/dist/), then copies the page, its two bundles,
 # its stylesheet and its textures into site/.
 #
-# The build imports three.js from jsDelivr. This site runs no third-party
-# script, so the script copies three.js from the beach project's node_modules
-# into site/vendor/three-<version>/ and points every import at that copy. It
-# also drops the source-map comments, since the maps are not published.
+# Left to itself, the build imports three.js from jsDelivr. This site runs no
+# third-party script, so the script sets the build's THREE_URL to a copy under
+# site/vendor/three-<version>/, and copies three.js there from the beach
+# project's node_modules. It also drops the source-map comments, since the
+# maps are not published.
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -21,19 +22,22 @@ BEACH="${1:-}"
 BEACH="$(cd "${BEACH}" && pwd)"
 [[ -f "${BEACH}/tools/build.mjs" && -f "${BEACH}/chapters.html" ]] \
     || die "${BEACH} has no tools/build.mjs or chapters.html; check out the beach project's chapters branch there."
+grep -q 'process\.env\.THREE_URL' "${BEACH}/tools/build.mjs" \
+    || die "${BEACH}/tools/build.mjs does not read THREE_URL; the beach checkout predates 27dacfd."
 [[ -d "${BEACH}/node_modules/three" ]] || die "Run npm install in ${BEACH} first."
 
 SITE="${REPO_ROOT}/site"
 DIST="${BEACH}/dist"
 THREE_VERSION="$(node -p "require('${BEACH}/node_modules/three/package.json').version")"
-CDN_URL="https://cdn.jsdelivr.net/npm/three@${THREE_VERSION}/build/three.module.js"
 VENDOR="vendor/three-${THREE_VERSION}"
+# Relative, so the page and the beach worker (both at the site root) resolve it
+# to the same file.
 LOCAL_URL="./${VENDOR}/three.module.js"
 
 say "Building the chapters piece in ${BEACH}"
 info "branch $(git -C "${BEACH}" branch --show-current), commit $(git -C "${BEACH}" rev-parse --short HEAD)"
 [[ -z "$(git -C "${BEACH}" status --porcelain)" ]] || warn "${BEACH} has uncommitted changes; they go into the build."
-(cd "${BEACH}" && npm run --silent build)
+(cd "${BEACH}" && THREE_URL="${LOCAL_URL}" npm run --silent build)
 
 say "Copying into site/"
 # The files a previous import placed, so a file the new build no longer has
@@ -45,21 +49,16 @@ cp -r "${DIST}/assets" "${SITE}/assets"
 # The texture READMEs say where each texture came from; the image does not
 # publish *.md, so they stay in the repository only.
 mkdir -p "${SITE}/${VENDOR}"
+# three.module.js imports three.core.js from beside it.
 cp "${BEACH}/node_modules/three/build/three.module.js" \
    "${BEACH}/node_modules/three/build/three.core.js" \
    "${BEACH}/node_modules/three/LICENSE" "${SITE}/${VENDOR}/"
-
-say "Pointing three.js at ${LOCAL_URL}"
-for f in index.html chapters.js beachWorker.js; do
-    sed -i -e "s#${CDN_URL}#${LOCAL_URL}#g" -e '/^\/\/# sourceMappingURL=/d' "${SITE}/${f}"
-done
-# The build appends a crossorigin attribute for the CDN; same-origin needs none.
-sed -i "s#<link rel=\"modulepreload\" href=\"${LOCAL_URL}\" crossorigin>#<link rel=\"modulepreload\" href=\"${LOCAL_URL}\">#" "${SITE}/index.html"
+sed -i '/^\/\/# sourceMappingURL=/d' "${SITE}/chapters.js" "${SITE}/beachWorker.js"
 
 if grep -l 'cdn\.jsdelivr\.net\|sourceMappingURL' "${SITE}/index.html" "${SITE}/chapters.js" "${SITE}/beachWorker.js"; then
     die "The files above still name jsDelivr or a source map; the build's output has changed shape."
 fi
-grep -q "${LOCAL_URL}" "${SITE}/chapters.js" && grep -q "${LOCAL_URL}" "${SITE}/beachWorker.js" \
+grep -qF "${LOCAL_URL}" "${SITE}/chapters.js" && grep -qF "${LOCAL_URL}" "${SITE}/beachWorker.js" \
     || die "The bundles do not import ${LOCAL_URL}; the build's output has changed shape."
 
 info "three.js ${THREE_VERSION} from site/${VENDOR}/"
