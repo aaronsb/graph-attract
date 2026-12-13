@@ -1852,6 +1852,7 @@ float strandedFoamHeight(vec3 worldPos, float shoreT) {
 #define NUM_CIRRUS ${Wo.length}
 `}function Oi(){return[680,550,440].map(t=>yt.FOG_EXT*(550/t)**yt.FOG_ANGSTROM)}function Rm(t){let e=yt;return e.FOG_W1*Math.exp(-t/e.FOG_H)+(1-e.FOG_W1)/(1+Math.exp(Math.min((t-e.FOG_ZI)/e.FOG_DZ,60)))}function Am(t,e){let a=yt,o=Math.exp(-t/a.RAY_H),s=Math.exp(-t/a.MIE_H),r=Math.max(0,1-Math.abs(t-a.OZONE_C)/a.OZONE_W),n=Rm(t)*e,i=Oi();return[0,1,2].map(l=>a.RAY_SCA[l]*o+a.MIE_EXT*s+a.OZONE_ABS[l]*r+i[l]*n)}function Ui(t,e,a=1){let o=yt,s=o.R_GROUND+t,r=(s*e)**2-t*(2*o.R_GROUND+t);if(e<0&&r>=0)return[0,0,0];let n=(o.R_TOP-s)*(o.R_TOP+s)+(s*e)**2,i=-s*e+Math.sqrt(Math.max(0,n)),l=2e3,h=[0,0,0];for(let c=0;c<l;c++){let d=c/l,u=(c+1)/l,f=i*d*d,p=i*u*u,m=.5*(f+p),x=Math.sqrt(m*m+2*s*e*m+s*s)-o.R_GROUND,w=Am(x,a);for(let v=0;v<3;v++)h[v]+=w[v]*(p-f)}return h.map(c=>Math.exp(-c))}var yt,Na,en,Po,Ue,Wo,Be,Jr,so=V(()=>{kt();yt={R_GROUND:636e4,R_TOP:646e4,RAY_SCA:[5802e-9,13558e-9,331e-7],RAY_H:8e3,MIE_SCA:12e-6,MIE_EXT:13e-6,MIE_H:1200,MIE_G:.76,OZONE_ABS:[16e-7,175e-8,3e-7],OZONE_C:25e3,OZONE_W:15e3,FOG_EXT:2e-4,FOG_ANGSTROM:.4,FOG_ALBEDO:.97,FOG_H:90,FOG_W1:.35,FOG_ZI:800,FOG_DZ:150,FOG_G:.75,FOG_AUR_G:.95,FOG_AUR_W:.18,FOG_BACK_G:-.5,FOG_BACK_W:.1,MORNING_HAZE:.5,FOG_LAND:.4,HAZE_WIND:.035,SPRAY_WIND:.08,WIND_LOADING_RANGE:[.6,2.5],SPRAY_EXT:6e-4,SPRAY_H:28,SHAFT_GAIN:4,GROUND_ALBEDO:.08,SUN_ILLUMINANCE:Bs,SUN_ANGULAR_RADIUS:.004654},Na=[{name:"sun",cx:-8034,cz:4137,len:3500,wid:4e3,angle:146,base:830,top:1050,coverage:.82,density:1,scale:1.2,seed:4,roll:236,stretch:3,rolls:1,flat:.85,ragged:.5,boil:1,sway:60,swayPeriod:1200,phase:.75},{name:"nw",type:"cumulus",cx:-18018,cz:-12628,len:9e3,wid:4e3,angle:215,base:750,top:3800,coverage:.8,density:1,scale:1,seed:1,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:500,swayPeriod:2400,phase:0},{name:"w",type:"cumulus",cx:-29940,cz:2093,len:8e3,wid:4e3,angle:176,base:800,top:4500,coverage:.8,density:1,scale:1.1,seed:3,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:500,swayPeriod:2700,phase:0},{name:"congestus",type:"cumulus",cx:-24432,cz:-8893,len:2600,wid:2200,angle:200,base:800,top:5e3,coverage:.95,density:1,scale:1.1,seed:9,roll:0,stretch:1,rolls:1,flat:0,ragged:.15,boil:1.5,sway:200,swayPeriod:2600,phase:0},{name:"humilis",type:"cumulus",cx:-10876,cz:-5071,len:6e3,wid:2500,angle:205,base:650,top:1500,coverage:.55,density:1,scale:.45,seed:7,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:300,swayPeriod:2e3,phase:0},{name:"sw",type:"cumulus",cx:-20944,cz:26792,len:7e3,wid:4e3,angle:128,base:800,top:4e3,coverage:.8,density:1,scale:1,seed:5,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:500,swayPeriod:3e3,phase:0},{name:"south",cx:-2500,cz:9500,len:6500,wid:2800,angle:120,base:380,top:700,coverage:.7,density:.7,scale:1.4,seed:2,roll:120,stretch:2,rolls:.2,flat:.8,ragged:1,boil:1,sway:400,swayPeriod:2e3}],en={offset:28,ragged:30,width:15,side:1,boil:3,wander:1},Po={el0:6,el1:16,cover:.85,shaftGain:0},Ue={EXT:.045,ALBEDO:.985,WIND:{kmh:2.5,toward:65},U10_DEFAULT:3,CI_COUPLING:.15,EVOLVE_WIND:.25,EVOLVE_WIND_RANGE:[.8,1.8],EVOLVE:15e-5,EVOLVE_DETAIL:3.2,BREATH_AMP:.08,BREATH_PERIOD:600,THIN:2.5,RAG_VAR:.5,BOIL:4e-5,CI_BASE:8700,CI_TOP:9400,CI_EXT:6e-4,CI_WIND:{kmh:3,toward:80},CI_SWAY:2500,CI_SWAY_PERIOD:3600},Wo=[{az:160,dist:3e3,len:6e4,wid:6e3,angle:250,density:.45,hook:.15,bend:700,seg:14e3,veil:0,bars:0,look:1},{az:228,dist:25e3,len:11e3,wid:4500,angle:75,density:1,hook:.9,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:186,dist:3e4,len:1e4,wid:5e3,angle:62,density:.8,hook:.5,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:335,dist:27e3,len:14e3,wid:4e3,angle:48,density:.85,hook:.35,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:236,dist:55e3,len:22e3,wid:2e4,angle:236,density:.22,hook:0,bend:0,seg:3e4,veil:.85,bars:0,look:1},{az:72,dist:3e4,len:12e3,wid:4500,angle:30,density:.75,hook:.6,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:237,dist:67e3,len:17e3,wid:2e4,angle:236,density:1,hook:0,bend:0,seg:2e4,veil:0,bars:1,look:.4}];Be=t=>{let e=Number(t).toPrecision(8);return e.includes(".")||e.includes("e")?e:e+".0"},Jr=t=>`vec3(${Be(t[0])}, ${Be(t[1])}, ${Be(t[2])})`});var Hc,an,Ii,Vi,qi=V(()=>{so();Hc=Na.filter(t=>t.type!=="cumulus"),an=Math.min(...Hc.map(t=>t.base))-60,Ii=Math.max(...Hc.map(t=>t.top))+60,Vi=`
 #define DOME_LOW 0.6
+#define CU_WARP 300.0
 #define LOW_MIN ${an.toFixed(1)}
 #define LOW_MAX ${Ii.toFixed(1)}
 uniform sampler3D uShapeTex;
@@ -1888,7 +1889,9 @@ float nrm(float x) { return (x - 0.5) * 3.0; }
 // that moves with the bank. Also returns the outline noises (large edgeN,
 // small smallN), which double as low-frequency masks for the profile, the
 // breathing and the density and erosion variation.
-float bankFootprint(int i, vec2 xz, out float edgeN, out float smallN) {
+// grow: widen the outline by this fraction of the half sizes (the probe's
+// allowance for a warp it skips).
+float bankFootprint(int i, vec2 xz, float grow, out float edgeN, out float smallN) {
   vec4 A = uBankA[i], B = uBankB[i];
   vec2 d = xz - A.xy;
   vec2 q = vec2(dot(d, B.xy), dot(d, vec2(-B.y, B.x))) / A.zw;
@@ -1900,7 +1903,7 @@ float bankFootprint(int i, vec2 xz, out float edgeN, out float smallN) {
   float n2 = nrm(textureLod(uFlatTex, d / 2600.0 + so.yx + uBankE[i].z * CLOUD_OUTLINE_SLIDE * vec2(1.3, -0.9), 0.0).g);
   edgeN = n1;
   smallN = n2;
-  float rr = r + (n1 * 0.4 + n2 * 0.18) * uBankRagged[i];
+  float rr = r + (n1 * 0.4 + n2 * 0.18) * uBankRagged[i] - grow;
   return smoothstep(1.0, 0.6, rr);
 }
 
@@ -1993,7 +1996,23 @@ float bankDensity(int i, vec3 p, float h, float detail) {
   float dil = detail < 0.0 ? 1.0 : 0.0;
   vec4 B = uBankB[i], C = uBankC[i];
   float edgeN, smallN;
-  float fp = bankFootprint(i, p.xz, edgeN, smallN);
+  // A cumulus field's outline wanders with height: its footprint is read at
+  // a point pushed in or out from the field's centre by smooth 3D noise
+  // (~CU_WARP m, kilometre scale), so the towers bulge and neck from base to
+  // top on every side. A footprint read straight down extruded every wiggle
+  // of the 2D outline into a vertical pipe up the whole tower. (One fetch:
+  // a two-axis warp cost 1.5 ms a frame; a 2D lookup sliding with height is
+  // cheaper still but shears the towers into slanted streaks.)
+  vec2 xzF = p.xz;
+  // The coarse probe skips the warp and widens the outline by its reach.
+  float grow = 0.0;
+  if (uBankCumulus[i] > 0.5 && dil > 0.0) grow = CU_WARP / min(uBankA[i].z, uBankA[i].w);
+  else if (uBankCumulus[i] > 0.5) {
+    vec2 rad = p.xz - uBankA[i].xy;
+    float w = textureLod(uShapeTex, vec3(p.x, h, p.z) / 2400.0 + uBankC[i].w * 0.19, 0.0).r - 0.65;
+    xzF += rad * (w * (CU_WARP / 0.15) / max(length(rad), 1.0));
+  }
+  float fp = bankFootprint(i, xzF, grow, edgeN, smallN);
   if (fp <= 0.0) return 0.0;
   float breath = cloudBreath(edgeN);
   vec2 patchy = cloudPatchiness(edgeN, smallN);
