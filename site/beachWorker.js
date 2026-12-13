@@ -1850,9 +1850,11 @@ float strandedFoamHeight(vec3 worldPos, float shoreT) {
 #define CLOUD_RAG_VAR ${Be(Ue.RAG_VAR)}
 #define NUM_BANKS ${Na.length}
 #define NUM_CIRRUS ${Wo.length}
-`}function Oi(){return[680,550,440].map(t=>yt.FOG_EXT*(550/t)**yt.FOG_ANGSTROM)}function Rm(t){let e=yt;return e.FOG_W1*Math.exp(-t/e.FOG_H)+(1-e.FOG_W1)/(1+Math.exp(Math.min((t-e.FOG_ZI)/e.FOG_DZ,60)))}function Am(t,e){let a=yt,o=Math.exp(-t/a.RAY_H),s=Math.exp(-t/a.MIE_H),r=Math.max(0,1-Math.abs(t-a.OZONE_C)/a.OZONE_W),n=Rm(t)*e,i=Oi();return[0,1,2].map(l=>a.RAY_SCA[l]*o+a.MIE_EXT*s+a.OZONE_ABS[l]*r+i[l]*n)}function Ui(t,e,a=1){let o=yt,s=o.R_GROUND+t,r=(s*e)**2-t*(2*o.R_GROUND+t);if(e<0&&r>=0)return[0,0,0];let n=(o.R_TOP-s)*(o.R_TOP+s)+(s*e)**2,i=-s*e+Math.sqrt(Math.max(0,n)),l=2e3,h=[0,0,0];for(let c=0;c<l;c++){let d=c/l,u=(c+1)/l,f=i*d*d,p=i*u*u,m=.5*(f+p),x=Math.sqrt(m*m+2*s*e*m+s*s)-o.R_GROUND,w=Am(x,a);for(let v=0;v<3;v++)h[v]+=w[v]*(p-f)}return h.map(c=>Math.exp(-c))}var yt,Na,en,Po,Ue,Wo,Be,Jr,so=V(()=>{kt();yt={R_GROUND:636e4,R_TOP:646e4,RAY_SCA:[5802e-9,13558e-9,331e-7],RAY_H:8e3,MIE_SCA:12e-6,MIE_EXT:13e-6,MIE_H:1200,MIE_G:.76,OZONE_ABS:[16e-7,175e-8,3e-7],OZONE_C:25e3,OZONE_W:15e3,FOG_EXT:2e-4,FOG_ANGSTROM:.4,FOG_ALBEDO:.97,FOG_H:90,FOG_W1:.35,FOG_ZI:800,FOG_DZ:150,FOG_G:.75,FOG_AUR_G:.95,FOG_AUR_W:.18,FOG_BACK_G:-.5,FOG_BACK_W:.1,MORNING_HAZE:.5,FOG_LAND:.4,HAZE_WIND:.035,SPRAY_WIND:.08,WIND_LOADING_RANGE:[.6,2.5],SPRAY_EXT:6e-4,SPRAY_H:28,SHAFT_GAIN:4,GROUND_ALBEDO:.08,SUN_ILLUMINANCE:Bs,SUN_ANGULAR_RADIUS:.004654},Na=[{name:"sun",cx:-8034,cz:4137,len:3500,wid:4e3,angle:146,base:830,top:1050,coverage:.82,density:1,scale:1.2,seed:4,roll:236,stretch:3,rolls:1,flat:.85,ragged:.5,boil:1,sway:60,swayPeriod:1200,phase:.75},{name:"nw",type:"cumulus",cx:-18018,cz:-12628,len:9e3,wid:4e3,angle:215,base:750,top:3800,coverage:.8,density:1,scale:1,seed:1,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:500,swayPeriod:2400,phase:0},{name:"w",type:"cumulus",cx:-29940,cz:2093,len:8e3,wid:4e3,angle:176,base:800,top:4500,coverage:.8,density:1,scale:1.1,seed:3,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:500,swayPeriod:2700,phase:0},{name:"congestus",type:"cumulus",cx:-24432,cz:-8893,len:2600,wid:2200,angle:200,base:800,top:5e3,coverage:.95,density:1,scale:1.1,seed:9,roll:0,stretch:1,rolls:1,flat:0,ragged:.15,boil:1.5,sway:200,swayPeriod:2600,phase:0},{name:"humilis",type:"cumulus",cx:-10876,cz:-5071,len:6e3,wid:2500,angle:205,base:650,top:1500,coverage:.55,density:1,scale:.45,seed:7,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:300,swayPeriod:2e3,phase:0},{name:"sw",type:"cumulus",cx:-20944,cz:26792,len:7e3,wid:4e3,angle:128,base:800,top:4e3,coverage:.8,density:1,scale:1,seed:5,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:500,swayPeriod:3e3,phase:0},{name:"south",cx:-2500,cz:9500,len:6500,wid:2800,angle:120,base:380,top:700,coverage:.7,density:.7,scale:1.4,seed:2,roll:120,stretch:2,rolls:.2,flat:.8,ragged:1,boil:1,sway:400,swayPeriod:2e3}],en={offset:28,ragged:30,width:15,side:1,boil:3,wander:1},Po={el0:6,el1:16,cover:.85,shaftGain:0},Ue={EXT:.045,ALBEDO:.985,WIND:{kmh:2.5,toward:65},U10_DEFAULT:3,CI_COUPLING:.15,EVOLVE_WIND:.25,EVOLVE_WIND_RANGE:[.8,1.8],EVOLVE:15e-5,EVOLVE_DETAIL:3.2,BREATH_AMP:.08,BREATH_PERIOD:600,THIN:2.5,RAG_VAR:.5,BOIL:4e-5,CI_BASE:8700,CI_TOP:9400,CI_EXT:6e-4,CI_WIND:{kmh:3,toward:80},CI_SWAY:2500,CI_SWAY_PERIOD:3600},Wo=[{az:160,dist:3e3,len:6e4,wid:6e3,angle:250,density:.45,hook:.15,bend:700,seg:14e3,veil:0,bars:0,look:1},{az:228,dist:25e3,len:11e3,wid:4500,angle:75,density:1,hook:.9,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:186,dist:3e4,len:1e4,wid:5e3,angle:62,density:.8,hook:.5,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:335,dist:27e3,len:14e3,wid:4e3,angle:48,density:.85,hook:.35,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:236,dist:55e3,len:22e3,wid:2e4,angle:236,density:.22,hook:0,bend:0,seg:3e4,veil:.85,bars:0,look:1},{az:72,dist:3e4,len:12e3,wid:4500,angle:30,density:.75,hook:.6,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:237,dist:67e3,len:17e3,wid:2e4,angle:236,density:1,hook:0,bend:0,seg:2e4,veil:0,bars:1,look:.4}];Be=t=>{let e=Number(t).toPrecision(8);return e.includes(".")||e.includes("e")?e:e+".0"},Jr=t=>`vec3(${Be(t[0])}, ${Be(t[1])}, ${Be(t[2])})`});var Hc,an,Ii,Vi,qi=V(()=>{so();Hc=Na.filter(t=>t.type!=="cumulus"),an=Math.min(...Hc.map(t=>t.base))-60,Ii=Math.max(...Hc.map(t=>t.top))+60,Vi=`
+`}function Oi(){return[680,550,440].map(t=>yt.FOG_EXT*(550/t)**yt.FOG_ANGSTROM)}function Rm(t){let e=yt;return e.FOG_W1*Math.exp(-t/e.FOG_H)+(1-e.FOG_W1)/(1+Math.exp(Math.min((t-e.FOG_ZI)/e.FOG_DZ,60)))}function Am(t,e){let a=yt,o=Math.exp(-t/a.RAY_H),s=Math.exp(-t/a.MIE_H),r=Math.max(0,1-Math.abs(t-a.OZONE_C)/a.OZONE_W),n=Rm(t)*e,i=Oi();return[0,1,2].map(l=>a.RAY_SCA[l]*o+a.MIE_EXT*s+a.OZONE_ABS[l]*r+i[l]*n)}function Ui(t,e,a=1){let o=yt,s=o.R_GROUND+t,r=(s*e)**2-t*(2*o.R_GROUND+t);if(e<0&&r>=0)return[0,0,0];let n=(o.R_TOP-s)*(o.R_TOP+s)+(s*e)**2,i=-s*e+Math.sqrt(Math.max(0,n)),l=2e3,h=[0,0,0];for(let c=0;c<l;c++){let d=c/l,u=(c+1)/l,f=i*d*d,p=i*u*u,m=.5*(f+p),x=Math.sqrt(m*m+2*s*e*m+s*s)-o.R_GROUND,w=Am(x,a);for(let v=0;v<3;v++)h[v]+=w[v]*(p-f)}return h.map(c=>Math.exp(-c))}var yt,Na,en,Po,Ue,Wo,Be,Jr,so=V(()=>{kt();yt={R_GROUND:636e4,R_TOP:646e4,RAY_SCA:[5802e-9,13558e-9,331e-7],RAY_H:8e3,MIE_SCA:12e-6,MIE_EXT:13e-6,MIE_H:1200,MIE_G:.76,OZONE_ABS:[16e-7,175e-8,3e-7],OZONE_C:25e3,OZONE_W:15e3,FOG_EXT:2e-4,FOG_ANGSTROM:.4,FOG_ALBEDO:.97,FOG_H:90,FOG_W1:.35,FOG_ZI:800,FOG_DZ:150,FOG_G:.75,FOG_AUR_G:.95,FOG_AUR_W:.18,FOG_BACK_G:-.5,FOG_BACK_W:.1,MORNING_HAZE:.5,FOG_LAND:.4,HAZE_WIND:.035,SPRAY_WIND:.08,WIND_LOADING_RANGE:[.6,2.5],SPRAY_EXT:6e-4,SPRAY_H:28,SHAFT_GAIN:4,GROUND_ALBEDO:.08,SUN_ILLUMINANCE:Bs,SUN_ANGULAR_RADIUS:.004654},Na=[{name:"sun",cx:-8034,cz:4137,len:3500,wid:4e3,angle:146,base:830,top:1050,coverage:.82,density:1,scale:1.2,seed:4,roll:236,stretch:3,rolls:1,flat:.85,ragged:.5,boil:1,sway:60,swayPeriod:1200,phase:.75},{name:"nw",type:"cumulus",cx:-18018,cz:-12628,len:9e3,wid:4e3,angle:215,base:750,top:3800,coverage:.8,density:1,scale:1,seed:1,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:500,swayPeriod:2400,phase:0},{name:"w",type:"cumulus",cx:-29940,cz:2093,len:8e3,wid:4e3,angle:176,base:800,top:4500,coverage:.8,density:1,scale:1.1,seed:3,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:500,swayPeriod:2700,phase:0},{name:"congestus",type:"cumulus",cx:-24432,cz:-8893,len:2600,wid:2200,angle:200,base:800,top:5e3,coverage:.95,density:1,scale:1.1,seed:9,roll:0,stretch:1,rolls:1,flat:0,ragged:.15,boil:1.5,sway:200,swayPeriod:2600,phase:0},{name:"humilis",type:"cumulus",cx:-10876,cz:-5071,len:6e3,wid:2500,angle:205,base:650,top:1500,coverage:.55,density:1,scale:.45,seed:7,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:300,swayPeriod:2e3,phase:0},{name:"sw",type:"cumulus",cx:-20944,cz:26792,len:7e3,wid:4e3,angle:128,base:800,top:4e3,coverage:.8,density:1,scale:1,seed:5,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:500,swayPeriod:3e3,phase:0},{name:"south",cx:-2500,cz:9500,len:6500,wid:2800,angle:120,base:380,top:700,coverage:.7,density:.7,scale:1.4,seed:2,roll:120,stretch:2,rolls:.2,flat:.8,ragged:1,boil:1,sway:400,swayPeriod:2e3}],en={offset:46,ragged:30,width:15,side:1,boil:3,wander:1},Po={el0:6,el1:16,cover:.85,shaftGain:0},Ue={EXT:.045,ALBEDO:.985,WIND:{kmh:2.5,toward:65},U10_DEFAULT:3,CI_COUPLING:.15,EVOLVE_WIND:.25,EVOLVE_WIND_RANGE:[.8,1.8],EVOLVE:15e-5,EVOLVE_DETAIL:3.2,BREATH_AMP:.08,BREATH_PERIOD:600,THIN:2.5,RAG_VAR:.5,BOIL:4e-5,CI_BASE:8700,CI_TOP:9400,CI_EXT:6e-4,CI_WIND:{kmh:3,toward:80},CI_SWAY:2500,CI_SWAY_PERIOD:3600},Wo=[{az:160,dist:3e3,len:6e4,wid:6e3,angle:250,density:.45,hook:.15,bend:700,seg:14e3,veil:0,bars:0,look:1},{az:228,dist:25e3,len:11e3,wid:4500,angle:75,density:1,hook:.9,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:186,dist:3e4,len:1e4,wid:5e3,angle:62,density:.8,hook:.5,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:335,dist:27e3,len:14e3,wid:4e3,angle:48,density:.85,hook:.35,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:236,dist:55e3,len:22e3,wid:2e4,angle:236,density:.22,hook:0,bend:0,seg:3e4,veil:.85,bars:0,look:1},{az:72,dist:3e4,len:12e3,wid:4500,angle:30,density:.75,hook:.6,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:237,dist:67e3,len:17e3,wid:2e4,angle:236,density:1,hook:0,bend:0,seg:2e4,veil:0,bars:1,look:.4}];Be=t=>{let e=Number(t).toPrecision(8);return e.includes(".")||e.includes("e")?e:e+".0"},Jr=t=>`vec3(${Be(t[0])}, ${Be(t[1])}, ${Be(t[2])})`});var Hc,an,Ii,Vi,qi=V(()=>{so();Hc=Na.filter(t=>t.type!=="cumulus"),an=Math.min(...Hc.map(t=>t.base))-60,Ii=Math.max(...Hc.map(t=>t.top))+60,Vi=`
 #define DOME_LOW 0.6
 #define CU_WARP 300.0
+#define ST_WARP 350.0
+#define SE_WARP 60.0
 #define LOW_MIN ${an.toFixed(1)}
 #define LOW_MAX ${Ii.toFixed(1)}
 uniform sampler3D uShapeTex;
@@ -2003,14 +2005,31 @@ float bankDensity(int i, vec3 p, float h, float detail) {
   // of the 2D outline into a vertical pipe up the whole tower. (One fetch:
   // a two-axis warp cost 1.5 ms a frame; a 2D lookup sliding with height is
   // cheaper still but shears the towers into slanted streaks.)
+  // A stratiform bank, a few hundred metres deep, gets the same treatment
+  // with the noise squeezed vertically (it must change within its depth) and
+  // a smaller reach (ST_WARP); the sun bank's sun edge wanders with height
+  // too (SE_WARP), its mean held, so the beach's sun is unchanged.
   vec2 xzF = p.xz;
+  bool cu = uBankCumulus[i] > 0.5;
+  float reach = cu ? CU_WARP : ST_WARP;
   // The coarse probe skips the warp and widens the outline by its reach.
-  float grow = 0.0;
-  if (uBankCumulus[i] > 0.5 && dil > 0.0) grow = CU_WARP / min(uBankA[i].z, uBankA[i].w);
-  else if (uBankCumulus[i] > 0.5) {
+  float grow = 0.0, warpN = 0.0;
+#ifdef CLOUD_NO_WARP
+  // The cloud shadow map (passes.glsl.js) reads the banks unwarped: a few
+  // hundred metres of wander is invisible in a shadow cast 10 km away, the
+  // 3D fetch at every one of its steps cost 8 ms a refresh, and so the
+  // beach's sun (which the shadow map sets) is unchanged by the warp.
+  if (false) {
+#else
+  if (dil > 0.0) grow = reach / min(uBankA[i].z, uBankA[i].w);
+  else {
+#endif
     vec2 rad = p.xz - uBankA[i].xy;
-    float w = textureLod(uShapeTex, vec3(p.x, h, p.z) / 2400.0 + uBankC[i].w * 0.19, 0.0).r - 0.65;
-    xzF += rad * (w * (CU_WARP / 0.15) / max(length(rad), 1.0));
+    // Stratiform banks are a few hundred metres deep: their noise is
+    // squeezed vertically so it changes within that depth.
+    vec3 wq = cu ? vec3(p.x, h, p.z) / 2400.0 : vec3(p.x / 2400.0, h / 300.0, p.z / 2400.0);
+    warpN = (textureLod(uShapeTex, wq + uBankC[i].w * 0.19, 0.0).r - 0.65) / 0.15;
+    xzF += rad * (warpN * reach / max(length(rad), 1.0));
   }
   float fp = bankFootprint(i, xzF, grow, edgeN, smallN);
   if (fp <= 0.0) return 0.0;
@@ -2076,7 +2095,7 @@ float bankDensity(int i, vec3 p, float h, float detail) {
     float seaward = max(dot(land, vec2(uSunEdgeA.w, -uSunEdgeA.z)), 0.0);
     float wander = nrm(textureLod(uFlatTex, vec2(along / 1100.0, u / 900.0) + 0.61 + uSunEdgeB.z * 0.3, 0.0).g)
                  + 0.5 * nrm(textureLod(uFlatTex, vec2(along / 420.0, u / 380.0) + 0.17, 0.0).r);
-    ue = u - uSunEdgeB.x + rag * uSunEdgeB.y + wander * SUN_EDGE_WANDER * seaward;
+    ue = u - uSunEdgeB.x + rag * uSunEdgeB.y + wander * SUN_EDGE_WANDER * seaward + (dil > 0.0 && grow > 0.0 ? SE_WARP : warpN * SE_WARP);
   }
   // A stratiform bank thins toward its outline and the sun edge, as real
   // ones do: the base stays at the condensation level and the top comes
@@ -9837,6 +9856,7 @@ void main() {
   gl_FragColor = vec4(E, 1.0);
 }`,ef=`
 ${Zo}
+#define CLOUD_NO_WARP
 ${Vi}
 uniform vec3 uMapOrigin, uMapU, uMapV;
 uniform vec4 uMapRange;   // umin, umax, vmin, vmax (m)
