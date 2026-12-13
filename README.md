@@ -4,13 +4,25 @@ A static site served by nginx on Cloud Run. It has no application server, databa
 
 ## What is in it
 
-- `site/index.html` is the front page, Seagull Over Ocean: an Atari BASIC type-in running on a small emulation of the Atari screen and sound chip.
+- The front page is the chapters piece. It opens on Seagull Over Ocean, an Atari BASIC type-in running on a small emulation of the Atari screen and sound chip. Its switch morphs the page into the beach the program became in the imagination, and from there the page hands over to a real-time three.js beach north of Big Sur, which the visitor can walk. `site/index.html`, `site/chapters.js`, `site/beachWorker.js` (the beach, which runs in a Web Worker), `site/chapter3.css` and `site/assets/` (its textures) are the static build of the beach project's chapters branch. Do not edit them here: change the beach project and import again (below).
+- `site/vendor/three-0.187.0/` is three.js r187, served from the site so the pages run no third-party script.
 - `site/astral/` is the astral screensaver, a canvas of drifting particles and graph edges. The front page does not link to it.
-- `site/vendor/three.min.js` is three.js r128, served from the site so the pages run no third-party script.
 - `nginx/default.conf.template` is the nginx configuration. It sets the security headers, redirects `www.graph-attract.io` to `graph-attract.io`, and answers 410 Gone, with a small page that links home, for any unknown path and for a front-page request whose query string holds anything but tracking tags. Search engines then drop the retired WordPress site's URLs.
 - `Dockerfile` builds the image. `cloudbuild.yaml`, `config.env` and `scripts/` deploy it to Cloud Run.
 
-The front page loads three typefaces from Google Fonts. The Content-Security-Policy header in the nginx configuration allows those two Google origins and nothing else outside the site.
+The front page loads four typefaces from Google Fonts. The Content-Security-Policy header in the nginx configuration allows those two Google origins and nothing else outside the site. Scripts run only from the site's own files, and the beach's worker fetches only from the site.
+
+## Update the front page
+
+The front page is built in the beach project, a separate local repository, from its `feat/chapters` branch. The commit that adds each import names the beach commit it was built from. To publish a new version of it:
+
+```bash
+./scripts/import-chapters.sh <beach-checkout>
+```
+
+`<beach-checkout>` is a checkout of that branch with `npm install` run. The script builds it, copies the page, the bundles, the stylesheet and the textures into `site/`, copies three.js from the beach project's `node_modules` into `site/vendor/three-<version>/`, and points the bundles' three.js import at that copy instead of jsDelivr. Then preview it, and commit `site/` through a PR.
+
+The page's scripts and stylesheet keep fixed names, so nginx has browsers revalidate them on every load. three.js sits in a folder named for its version, and keeps a week's caching.
 
 ## Preview locally
 
