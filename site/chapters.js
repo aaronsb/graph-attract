@@ -2116,6 +2116,7 @@ float strandedFoamHeight(vec3 worldPos, float shoreT) {
 #define NUM_BANKS ${co.length}
 #define NUM_CIRRUS ${Cs.length}
 `}function hc(){return[680,550,440].map(t=>zt.FOG_EXT*(550/t)**zt.FOG_ANGSTROM)}function Ow(t){let e=zt;return e.FOG_W1*Math.exp(-t/e.FOG_H)+(1-e.FOG_W1)/(1+Math.exp(Math.min((t-e.FOG_ZI)/e.FOG_DZ,60)))}function Bw(t,e){let a=zt,o=Math.exp(-t/a.RAY_H),s=Math.exp(-t/a.MIE_H),r=Math.max(0,1-Math.abs(t-a.OZONE_C)/a.OZONE_W),n=Ow(t)*e,i=hc();return[0,1,2].map(l=>a.RAY_SCA[l]*o+a.MIE_EXT*s+a.OZONE_ABS[l]*r+i[l]*n)}function uc(t,e,a=1){let o=zt,s=o.R_GROUND+t,r=(s*e)**2-t*(2*o.R_GROUND+t);if(e<0&&r>=0)return[0,0,0];let n=(o.R_TOP-s)*(o.R_TOP+s)+(s*e)**2,i=-s*e+Math.sqrt(Math.max(0,n)),l=2e3,c=[0,0,0];for(let h=0;h<l;h++){let u=h/l,d=(h+1)/l,f=i*u*u,p=i*d*d,m=.5*(f+p),x=Math.sqrt(m*m+2*s*e*m+s*s)-o.R_GROUND,w=Bw(x,a);for(let g=0;g<3;g++)c[g]+=w[g]*(p-f)}return c.map(h=>Math.exp(-h))}var zt,co,Vi,Ms,et,Cs,Ke,Ui,Po=he(()=>{Lt();zt={R_GROUND:636e4,R_TOP:646e4,RAY_SCA:[5802e-9,13558e-9,331e-7],RAY_H:8e3,MIE_SCA:12e-6,MIE_EXT:13e-6,MIE_H:1200,MIE_G:.76,OZONE_ABS:[16e-7,175e-8,3e-7],OZONE_C:25e3,OZONE_W:15e3,FOG_EXT:2e-4,FOG_ANGSTROM:.4,FOG_ALBEDO:.97,FOG_H:90,FOG_W1:.35,FOG_ZI:800,FOG_DZ:150,FOG_G:.75,FOG_AUR_G:.95,FOG_AUR_W:.18,FOG_BACK_G:-.5,FOG_BACK_W:.1,MORNING_HAZE:.5,FOG_LAND:.4,HAZE_WIND:.035,SPRAY_WIND:.08,WIND_LOADING_RANGE:[.6,2.5],SPRAY_EXT:6e-4,SPRAY_H:28,SHAFT_GAIN:4,GROUND_ALBEDO:.08,SUN_ILLUMINANCE:Xr,SUN_ANGULAR_RADIUS:.004654},co=[{name:"sun",cx:-8034,cz:4137,len:3500,wid:4e3,angle:146,base:830,top:1050,coverage:.82,density:1,scale:1.2,seed:4,roll:236,stretch:3,rolls:1,flat:.85,ragged:.5,boil:1,sway:60,swayPeriod:1200,phase:.75},{name:"nw",type:"cumulus",cx:-18018,cz:-12628,len:9e3,wid:4e3,angle:215,base:750,top:3800,coverage:.8,density:1,scale:1,seed:1,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:500,swayPeriod:2400,phase:0},{name:"w",type:"cumulus",cx:-29940,cz:2093,len:8e3,wid:4e3,angle:176,base:800,top:4500,coverage:.8,density:1,scale:1.1,seed:3,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:500,swayPeriod:2700,phase:0},{name:"congestus",type:"cumulus",cx:-24432,cz:-8893,len:2600,wid:2200,angle:200,base:800,top:5e3,coverage:.95,density:1,scale:1.1,seed:9,roll:0,stretch:1,rolls:1,flat:0,ragged:.15,boil:1.5,sway:200,swayPeriod:2600,phase:0},{name:"humilis",type:"cumulus",cx:-10876,cz:-5071,len:6e3,wid:2500,angle:205,base:650,top:1500,coverage:.55,density:1,scale:.45,seed:7,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:300,swayPeriod:2e3,phase:0},{name:"sw",type:"cumulus",cx:-20944,cz:26792,len:7e3,wid:4e3,angle:128,base:800,top:4e3,coverage:.8,density:1,scale:1,seed:5,roll:0,stretch:1,rolls:0,flat:0,ragged:1,boil:1.5,sway:500,swayPeriod:3e3,phase:0},{name:"south",cx:-2500,cz:9500,len:6500,wid:2800,angle:120,base:380,top:700,coverage:.7,density:.7,scale:1.4,seed:2,roll:120,stretch:2,rolls:.2,flat:.8,ragged:1,boil:1,sway:400,swayPeriod:2e3}],Vi={offset:28,ragged:30,width:15,side:1,boil:3,wander:1},Ms={el0:6,el1:16,cover:.85,shaftGain:0},et={EXT:.045,ALBEDO:.985,WIND:{kmh:2.5,toward:65},U10_DEFAULT:3,CI_COUPLING:.15,EVOLVE_WIND:.25,EVOLVE_WIND_RANGE:[.8,1.8],EVOLVE:15e-5,EVOLVE_DETAIL:3.2,BREATH_AMP:.08,BREATH_PERIOD:600,THIN:2.5,RAG_VAR:.5,BOIL:4e-5,CI_BASE:8700,CI_TOP:9400,CI_EXT:6e-4,CI_WIND:{kmh:3,toward:80},CI_SWAY:2500,CI_SWAY_PERIOD:3600},Cs=[{az:160,dist:3e3,len:6e4,wid:6e3,angle:250,density:.45,hook:.15,bend:700,seg:14e3,veil:0,bars:0,look:1},{az:228,dist:25e3,len:11e3,wid:4500,angle:75,density:1,hook:.9,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:186,dist:3e4,len:1e4,wid:5e3,angle:62,density:.8,hook:.5,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:335,dist:27e3,len:14e3,wid:4e3,angle:48,density:.85,hook:.35,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:236,dist:55e3,len:22e3,wid:2e4,angle:236,density:.22,hook:0,bend:0,seg:3e4,veil:.85,bars:0,look:1},{az:72,dist:3e4,len:12e3,wid:4500,angle:30,density:.75,hook:.6,bend:1500,seg:9e3,veil:0,bars:0,look:1},{az:237,dist:67e3,len:17e3,wid:2e4,angle:236,density:1,hook:0,bend:0,seg:2e4,veil:0,bars:1,look:.4}];Ke=t=>{let e=Number(t).toPrecision(8);return e.includes(".")||e.includes("e")?e:e+".0"},Ui=t=>`vec3(${Ke(t[0])}, ${Ke(t[1])}, ${Ke(t[2])})`});var Nf,$i,dc,fc,pc=he(()=>{Po();Nf=co.filter(t=>t.type!=="cumulus"),$i=Math.min(...Nf.map(t=>t.base))-60,dc=Math.max(...Nf.map(t=>t.top))+60,fc=`
+#define DOME_LOW 0.6
 #define LOW_MIN ${$i.toFixed(1)}
 #define LOW_MAX ${dc.toFixed(1)}
 uniform sampler3D uShapeTex;
@@ -2295,20 +2296,8 @@ float bankDensity(int i, vec3 p, float h, float detail) {
   float top = B.w + edgeN * mix(220.0, 60.0, fl);
   float hf = (h - base) / (top - base);
   if (hf <= -0.1 * dil || hf >= 1.0 + 0.1 * dil) return 0.0;
-  // High sun: a domed profile instead, applied before the coverage
-  // threshold, so only the denser cells reach the full thickness and the
-  // sides slope into a flat base.
-  float prof = dil > 0.0 ? 1.0 : mix(smoothstep(0.0, 0.06, hf) * smoothstep(1.0, mix(0.4, 0.62, fl), hf),
-                                     smoothstep(0.0, 0.12, hf) * smoothstep(1.0, 0.25, hf), pf);
-  // Stratiform banks lean on the smooth Perlin-Worley; cumuliform ones (and
-  // a stratiform bank under a high sun) on the billowy Worley cells. Clamped
-  // to 1 so that zero coverage always means no cloud.
-  // Under a high sun the noise varies with height, and the patchiness (thin
-  // rims, the erosion's variation) bares that as stacked plates: it fades to
-  // a quarter as the bank puffs up.
-  patchy = mix(vec2(0.0, 0.5), patchy, 1.0 - 0.75 * pf);
-  float shape = min(mix(pw * 0.55 + cells * 0.45, pw * 0.85 + cells * 0.15, fl * (1.0 - 0.6 * pf)) * mix(1.0, 0.25 + 0.95 * streets, D.w), 1.0) * prof;
-  float edgeThin = 1.0;
+  // The sun bank's edge (bank 0): its distance ue (m) inside the edge.
+  float ue = 1e5;
   if (i == 0) {
     // Ragged, boiling edge a set distance beside the sun line. The low sun
     // crosses it on a 5 km slant, averaging the raggedness: the beach sees a
@@ -2333,7 +2322,37 @@ float bankDensity(int i, vec3 p, float h, float detail) {
     float seaward = max(dot(land, vec2(uSunEdgeA.w, -uSunEdgeA.z)), 0.0);
     float wander = nrm(textureLod(uFlatTex, vec2(along / 1100.0, u / 900.0) + 0.61 + uSunEdgeB.z * 0.3, 0.0).g)
                  + 0.5 * nrm(textureLod(uFlatTex, vec2(along / 420.0, u / 380.0) + 0.17, 0.0).r);
-    float ue = u - uSunEdgeB.x + rag * uSunEdgeB.y + wander * SUN_EDGE_WANDER * seaward;
+    ue = u - uSunEdgeB.x + rag * uSunEdgeB.y + wander * SUN_EDGE_WANDER * seaward;
+  }
+  // A stratiform bank thins toward its outline and the sun edge, as real
+  // ones do: the base stays at the condensation level and the top comes
+  // down, to TAPER_MIN of the depth at the very edge. Without it the nearly
+  // two-dimensional outline stood as vertical walls, and next to the sun,
+  // seen almost end-on with its flat base and top, the bank read as a dark
+  // box. The density rises as the depth shrinks, so the optical depth along
+  // the low sun's slanted path through it (and the beach's sun) holds.
+  float side = smoothstep(0.0, 0.8, fp) * smoothstep(-20.0, 600.0, ue);
+  float tf = mix(0.25, 1.0, side * side * (3.0 - 2.0 * side));
+  float hfT = hf / tf;
+  // High sun: a domed profile instead, applied before the coverage
+  // threshold, so only the denser cells reach the full thickness and the
+  // sides slope into a flat base.
+  // Even under a low sun the cells are partly domed (DOME_LOW): the profile
+  // is applied before the coverage threshold, so a cell's thinner parts stop
+  // short of the full depth and its sides slope, instead of the flat-topped
+  // slab with vertical walls that the nearly 2D noise cut on its own.
+  float prof = dil > 0.0 ? 1.0 : mix(smoothstep(0.0, 0.06, hfT) * smoothstep(1.0, mix(0.4, 0.62, fl), hfT),
+                                     smoothstep(0.0, 0.12, hfT) * smoothstep(1.0, 0.25, hfT), max(pf, DOME_LOW));
+  // Stratiform banks lean on the smooth Perlin-Worley; cumuliform ones (and
+  // a stratiform bank under a high sun) on the billowy Worley cells. Clamped
+  // to 1 so that zero coverage always means no cloud.
+  // Under a high sun the noise varies with height, and the patchiness (thin
+  // rims, the erosion's variation) bares that as stacked plates: it fades to
+  // a quarter as the bank puffs up.
+  patchy = mix(vec2(0.0, 0.5), patchy, 1.0 - 0.75 * pf);
+  float shape = min(mix(pw * 0.55 + cells * 0.45, pw * 0.85 + cells * 0.15, fl * (1.0 - 0.6 * pf)) * mix(1.0, 0.25 + 0.95 * streets, D.w), 1.0) * prof;
+  float edgeThin = 1.0;
+  if (i == 0) {
     fp *= smoothstep(-uSunEdgeB.w, uSunEdgeB.w, ue);
     // The first few hundred metres inside the edge are thin and translucent:
     // the bank thins toward the sun and glows there (the silver lining).
@@ -2366,7 +2385,7 @@ float bankDensity(int i, vec3 p, float h, float detail) {
   // d0, before erosion) thin out, most in the lower part of the bank; the
   // cores stay whole. Keyed to d0, not d: thinning the erosion's own low
   // spots bared its ~150 m layering as stacked plates under a high sun.
-  return d * C.y * edgeThin * exp(-CLOUD_THIN * patchy.x * mix(1.0, 0.75, hf) * (1.0 - d0));
+  return d * C.y * edgeThin / tf * exp(-CLOUD_THIN * patchy.x * mix(1.0, 0.75, hf) * (1.0 - d0));
 }
 
 // Ray interval [t0, t1] through the bounding cylinder of bank i (flat xz).
