@@ -59,10 +59,12 @@ server {
     # Scripts come only from the site's own files; no page runs an inline script.
     # The pages set styles inline, so styles need 'unsafe-inline'. The front
     # page's beach runs in a module worker from the site, and the page first
-    # probes for module-worker support with an empty blob: worker. The worker
-    # fetches its textures from the site, and the page's favicon is the empty
-    # data: URL. The only third-party origins are Google Fonts: the stylesheet
-    # comes from fonts.googleapis.com and the font files from fonts.gstatic.com.
+    # probes for module-worker support with an empty blob: worker. The beach,
+    # in its worker or on the page, fetches its textures from the site. data:
+    # images are the page's empty favicon and the SVG textures chapter3.css
+    # draws the control drawer with. The only third-party origins are Google
+    # Fonts: the stylesheet comes from fonts.googleapis.com and the font files
+    # from fonts.gstatic.com.
     add_header Cache-Control           $site_cache_control                always;
     add_header X-Content-Type-Options  "nosniff"                          always;
     add_header X-Frame-Options         "DENY"                             always;

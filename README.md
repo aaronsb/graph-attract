@@ -22,7 +22,7 @@ The front page is built in the beach project, a separate local repository, from 
 
 `<beach-checkout>` is a checkout of that branch with `npm install` run. The script builds it, copies the page, the bundles, the stylesheet and the textures into `site/`, copies three.js from the beach project's `node_modules` into `site/vendor/three-<version>/`, and points the bundles' three.js import at that copy instead of jsDelivr. Then preview it, and commit `site/` through a PR.
 
-The page's scripts and stylesheet keep fixed names, so nginx has browsers revalidate them on every load. three.js sits in a folder named for its version, and keeps a week's caching.
+The page's scripts and stylesheet keep fixed names, so nginx has browsers revalidate them on every load. three.js sits in a folder named for its version, and the textures under `site/assets/` are cached for a week. A texture whose content changes therefore needs a new file name in the beach project; under the old name, returning visitors would see the old image for up to a week.
 
 ## Preview locally
 

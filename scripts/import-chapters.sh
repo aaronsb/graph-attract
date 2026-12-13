@@ -39,15 +39,29 @@ info "branch $(git -C "${BEACH}" branch --show-current), commit $(git -C "${BEAC
 [[ -z "$(git -C "${BEACH}" status --porcelain)" ]] || warn "${BEACH} has uncommitted changes; they go into the build."
 (cd "${BEACH}" && THREE_URL="${LOCAL_URL}" npm run --silent build)
 
+# The import copies a fixed set of files. Check dist/ against it before
+# anything in site/ is deleted, so a build that adds a file (a second worker,
+# a licence notice) or drops one stops here, with site/ untouched.
+COPIED=(index.html chapters.js beachWorker.js chapter3.css assets)
+for f in "${DIST}"/*; do
+    case "${f##*/}" in
+        index.html|chapters.js|beachWorker.js|chapter3.css|assets) ;;
+        chapters.html|DEPLOY.md|*.map) ;;   # a second name for the page, deploy notes, source maps
+        *) die "dist/ has ${f##*/}, which this import does not copy; the build's output has changed shape." ;;
+    esac
+done
+for f in "${COPIED[@]}"; do
+    [[ -e "${DIST}/${f}" ]] || die "dist/${f} is missing; the build's output has changed shape."
+done
+
 say "Copying into site/"
 # The files a previous import placed, so a file the new build no longer has
 # does not linger. gone.html, robots.txt and astral/ are the site's own.
 rm -rf "${SITE}/index.html" "${SITE}/chapters.js" "${SITE}/beachWorker.js" "${SITE}/chapter3.css" \
        "${SITE}/assets" "${SITE}"/vendor/three-*
-cp "${DIST}/index.html" "${DIST}/chapters.js" "${DIST}/beachWorker.js" "${DIST}/chapter3.css" "${SITE}/"
-cp -r "${DIST}/assets" "${SITE}/assets"
-# The texture READMEs say where each texture came from; the image does not
-# publish *.md, so they stay in the repository only.
+cp -r "${COPIED[@]/#/${DIST}/}" "${SITE}/"
+# The texture READMEs, copied with assets/, say where each texture came from;
+# the image does not publish *.md, so they stay in the repository only.
 mkdir -p "${SITE}/${VENDOR}"
 # three.module.js imports three.core.js from beside it.
 cp "${BEACH}/node_modules/three/build/three.module.js" \
