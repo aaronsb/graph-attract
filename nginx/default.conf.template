@@ -4,10 +4,17 @@
 
 # nginx add_header does not inherit into a block that declares its own, so
 # Cache-Control is resolved here and every header is emitted once per server.
+#
+# The front page loads its scripts and stylesheet under fixed names, so they
+# revalidate on every load like the HTML; otherwise a deploy could pair a new
+# page with a week-old script. three.js sits in a folder named for its version,
+# and the textures do not change, so those keep the week.
 map $uri $site_cache_control {
-    default        "public, max-age=604800";
-    ~/$            "no-cache";
-    ~*\.html$      "no-cache";
+    default            "public, max-age=604800";
+    ~/$                "no-cache";
+    ~*\.html$          "no-cache";
+    ~^/vendor/         "public, max-age=604800";
+    ~*\.(js|css)$      "no-cache";
 }
 
 # The front page takes no query string. The retired WordPress site and the spam
@@ -49,15 +56,21 @@ server {
     # /astral to /astral/) must be relative or they would name that port.
     absolute_redirect off;
 
-    # The pages carry their script and styles inline, so both need 'unsafe-inline'.
-    # The only third-party origins are Google Fonts: the stylesheet comes from
-    # fonts.googleapis.com and the font files from fonts.gstatic.com.
+    # Scripts come only from the site's own files; no page runs an inline script.
+    # The pages set styles inline, so styles need 'unsafe-inline'. The front
+    # page's beach runs in a module worker from the site, and the page first
+    # probes for module-worker support with an empty blob: worker. The beach,
+    # in its worker or on the page, fetches its textures from the site. data:
+    # images are the page's empty favicon and the SVG textures chapter3.css
+    # draws the control drawer with. The only third-party origins are Google
+    # Fonts: the stylesheet comes from fonts.googleapis.com and the font files
+    # from fonts.gstatic.com.
     add_header Cache-Control           $site_cache_control                always;
     add_header X-Content-Type-Options  "nosniff"                          always;
     add_header X-Frame-Options         "DENY"                             always;
     add_header Referrer-Policy         "strict-origin-when-cross-origin"  always;
     add_header Permissions-Policy      "geolocation=(), microphone=(), camera=()" always;
-    add_header Content-Security-Policy "default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; img-src 'self'; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+    add_header Content-Security-Policy "default-src 'none'; script-src 'self'; worker-src 'self' blob:; connect-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 
     gzip            on;
