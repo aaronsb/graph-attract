@@ -4116,6 +4116,18 @@ vec3 wv_sky(vec3 d) {
   return c + vec3(2.2, 1.15, 0.4) * pow(sd, 8.0) * exp(-3.0 * up);
 }
 
+// One point of the open sky for the sea's diffuse light (Esky), kept off the
+// key light's disc. The disc's light is already the direct term, and a point
+// sample that lands on it (the Moon crossing 45 degrees due east, say) would
+// light the whole sea as if all the sky were as bright as the disc. Within 4
+// degrees of the key light the sample steps 7 degrees to the side.
+vec3 wv_skyOpen(vec3 d) {
+  vec3 L = normalize(uSunDir);
+  d = normalize(d);
+  if (dot(d, L) > 0.9976) d = normalize(d + 0.12 * normalize(cross(L, vec3(0.31, 0.2, 0.93))));
+  return wv_sky(d);
+}
+
 // The sky a rough surface reflects around R (R.y >= 0), blurred over the
 // spread of reflected directions. cov: the pixel's unresolved slope
 // covariance (xx, zz, xz, world). A facet tilted by s along the reflection's
@@ -4580,7 +4592,7 @@ void main() {
   // Clamped so the glint stays inside half-float range (no Inf/NaN).
   spec = min(spec, vec3(20000.0));
 
-  vec3 Esky = WV_PI * (0.5 * wv_sky(vec3(0.0, 1.0, 0.0)) + 0.25 * wv_sky(vec3(0.7, 0.7, 0.0)) + 0.25 * wv_sky(vec3(-0.7, 0.7, 0.0)));
+  vec3 Esky = WV_PI * (0.5 * wv_skyOpen(vec3(0.0, 1.0, 0.0)) + 0.25 * wv_skyOpen(vec3(0.7, 0.7, 0.0)) + 0.25 * wv_skyOpen(vec3(-0.7, 0.7, 0.0)));
 
   // Water body: deep blue-green offshore, turbid teal-green in the surf.
   // The turbidity, like the damped chop and the rough water between the
