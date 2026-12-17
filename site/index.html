@@ -2,58 +2,31 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Seagull Over Ocean</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crescent beach north of Big Sur</title>
   <link rel="modulepreload" href="./vendor/three-0.187.0/three.module.js" crossorigin>
   <link rel="icon" href="data:,">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=Quicksand:wght@700&display=swap">
-  <link rel="stylesheet" href="./chapter3.css">
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #17120e; }
-    /* The intro fills the window and scrolls inside itself. */
-    #intro { position: fixed; inset: 0; }
-
-    /* The beach: a full-window canvas above the page, hidden until the handoff. */
-    #beach-layer { position: fixed; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; }
-    #beach-layer.shown { visibility: visible; }
-    #beach-layer.live { pointer-events: auto; }
-    #beach { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; transform-origin: 50% 50%; }
-    /* Chapter 3 on a slow machine: the beach in a 4:3 frame (--fw by --fh) in the middle of the window. */
-    #beach-layer.framed { background: #0d0f1f; }
-    #beach-layer.framed #beach { inset: auto; left: 50%; top: 50%; width: var(--fw); height: var(--fh); translate: -50% -50%; border-radius: 16px / 20px; }
-
-    /* Waiting for the beach at the end of the morph: a hairline of progress. */
-    #wait { position: fixed; left: 0; right: 0; bottom: 0; height: 2px; z-index: 11; pointer-events: none; opacity: 0; transition: opacity 1.2s ease;
-      background: linear-gradient(90deg, #a6dcecaa calc(var(--p, 0) * 100%), #a6dcec22 0); }
-    #wait.on { opacity: 1; }
-
-    /* The key at the end of the meter that holds its minute (src/chapters/main.js). */
-    .ch-stay { flex: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; cursor: pointer;
-      border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 999px; padding: 5px 11px 4px; white-space: nowrap; }
-    .ch-stay:hover, .ch-stay[aria-pressed="true"] { border-color: currentColor; }
-    .ch-stay:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-
-    /* Mock intro (?mock=intro): a stand-in with the real page's layout. */
-    .mock-page { color: #efe6d4; font: 15px/1.5 "IBM Plex Sans", sans-serif; max-width: 1180px; margin: 0 auto; padding: 28px 16px; }
-    html.mock-dream body { background: #0d0f1f; }
-    .mock-page h1 { font: 700 42px/1 "Chakra Petch", sans-serif; text-transform: uppercase; margin: 0 0 24px; }
-    .mi-eyebrow { font: 500 12px "Chakra Petch", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #d9a23d; margin: 0 0 6px; }
-    .mi-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; }
-    .mi-tube { border-radius: 16px/20px; overflow: hidden; background: #000; }
-    .mi-gl { display: block; width: 100%; aspect-ratio: 4/3; }
-    .mi-console { margin-top: 12px; }
-    .mi-seg button { font: 12px "Chakra Petch", sans-serif; padding: 6px 12px; }
-    .mi-seg button[aria-pressed="true"] { background: #d9a23d; }
-    .mi-listing { background: #221a14; padding: 14px; border-radius: 10px; min-height: 520px; margin: 0; }
-    .mock-gui { position: fixed; top: 60px; right: 14px; width: 240px; padding: 10px; background: #18120dcc; color: #efe6d4; }
+    html, body { margin: 0; height: 100%; background: #0b0a09; overflow: hidden; }
+    #app canvas { display: block; cursor: crosshair; }
+    #overlay {
+      position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+      background: rgba(10, 9, 8, 0.55); color: #f3e6cf; font: 15px/1.5 system-ui, sans-serif; text-align: center;
+    }
+    #overlay h1 { font-weight: 400; font-size: 1.4rem; margin: 0; letter-spacing: 0.02em; }
+    #overlay p { margin: 0; max-width: 34rem; opacity: 0.85; }
+    #status { min-height: 1.5em; opacity: 0.8; }
+    #help { position: fixed; left: 12px; bottom: 10px; color: #f3e6cfb0; font: 12px system-ui, sans-serif; pointer-events: none; }
   </style>
 </head>
 <body>
-  <div id="intro"></div>
-  <div id="beach-layer"><canvas id="beach" aria-label="The beach: click to look around, WASD to walk, C to crouch"></canvas></div>
-  <div id="wait" aria-hidden="true"></div>
-  <script type="module" src="./chapters.js"></script>
+  <div id="app"></div>
+  <div id="overlay">
+    <h1>A crescent beach north of Big Sur</h1>
+    <p>The beach opens at golden hour and moves to your local time. Move the mouse to look around, WASD to walk the sand, F to fly; Esc frees the mouse for the panel. Wear headphones: each wave is heard where it breaks.</p>
+    <div id="status">Loading…</div>
+  </div>
+  <div id="help">M: mute · click: mouse look (Esc releases) · WASD: walk · shift: run · C: crouch · F: fly (Q/E down/up) · Q/E: dive and rise afloat · wheel: zoom</div>
+  <script type="module" src="./beach.js"></script>
 </body>
 </html>

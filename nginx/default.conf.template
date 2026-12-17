@@ -57,20 +57,13 @@ server {
     absolute_redirect off;
 
     # Scripts come only from the site's own files; no page runs an inline script.
-    # The pages set styles inline, so styles need 'unsafe-inline'. The front
-    # page's beach runs in a module worker from the site, and the page first
-    # probes for module-worker support with an empty blob: worker. The beach,
-    # in its worker or on the page, fetches its textures from the site. data:
-    # images are the page's empty favicon and the SVG textures chapter3.css
-    # draws the control drawer with. The only third-party origins are Google
-    # Fonts: the stylesheet comes from fonts.googleapis.com and the font files
-    # from fonts.gstatic.com.
+    # The beach uses inline styles, a bundled control font and fetches its textures from this site.
     add_header Cache-Control           $site_cache_control                always;
     add_header X-Content-Type-Options  "nosniff"                          always;
     add_header X-Frame-Options         "DENY"                             always;
     add_header Referrer-Policy         "strict-origin-when-cross-origin"  always;
     add_header Permissions-Policy      "geolocation=(), microphone=(), camera=()" always;
-    add_header Content-Security-Policy "default-src 'none'; script-src 'self'; worker-src 'self' blob:; connect-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+    add_header Content-Security-Policy "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 
     gzip            on;
