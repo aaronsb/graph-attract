@@ -4,7 +4,7 @@ A static site served by nginx on Cloud Run. It has no application server, databa
 
 ## What is in it
 
-- The front page opens directly on the interactive beach north of Big Sur. The light moves from golden hour to the visitor's local time. The Beach panel sets the clock and surf conditions. M toggles sound. Edit the beach project and import the static build here.
+- The front page opens directly on the interactive beach north of Big Sur. The light stays at golden hour until the visitor moves the dial or enables Track local time. The Beach panel sets the clock and surf conditions. M toggles sound. Edit the beach project and import the static build here.
 - `site/vendor/three-0.187.0/` is three.js r187, served from the site so the pages run no third-party script.
 - `site/astral/` is the astral screensaver, a canvas of drifting particles and graph edges. The front page does not link to it.
 - `nginx/default.conf.template` is the nginx configuration. It sets the security headers, redirects `www.graph-attract.io` to `graph-attract.io`, and answers 410 Gone, with a small page that links home, for any unknown path and for a front-page request whose query string holds anything but tracking tags. Search engines then drop the retired WordPress site's URLs.
